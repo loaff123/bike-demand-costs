@@ -1,0 +1,109 @@
+{
+  "splits_exclusive_end": {
+    "train": [
+      "2011-01-01",
+      "2012-07-01"
+    ],
+    "validation": [
+      "2012-07-01",
+      "2012-10-01"
+    ],
+    "test": [
+      "2012-10-01",
+      "2013-01-01"
+    ]
+  },
+  "estimator": "HistGradientBoostingRegressor",
+  "fixed": {
+    "loss": "quantile",
+    "random_state": 73,
+    "max_iter": 180,
+    "learning_rate": 0.06,
+    "min_samples_leaf": 20,
+    "early_stopping": false
+  },
+  "features": [
+    "month",
+    "weekday",
+    "hour",
+    "holiday",
+    "working",
+    "hour_by_day_type",
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "lag_24",
+    "lag_48",
+    "lag_168",
+    "lag_336",
+    "mean_6",
+    "mean_24",
+    "mean_168"
+  ],
+  "n_train": 13003,
+  "n_validation": 2208,
+  "selection": {
+    "typical": {
+      "quantile": 0.5,
+      "ratio": 1,
+      "selected": {
+        "relative": true,
+        "max_leaf_nodes": 31,
+        "validation_loss": 60626.13
+      },
+      "candidates": [
+        {
+          "relative": false,
+          "max_leaf_nodes": 15,
+          "validation_loss": 83697.14
+        },
+        {
+          "relative": false,
+          "max_leaf_nodes": 31,
+          "validation_loss": 76938.65
+        },
+        {
+          "relative": true,
+          "max_leaf_nodes": 15,
+          "validation_loss": 62352.81
+        },
+        {
+          "relative": true,
+          "max_leaf_nodes": 31,
+          "validation_loss": 60626.13
+        }
+      ]
+    },
+    "higher": {
+      "quantile": 0.75,
+      "ratio": 3,
+      "selected": {
+        "relative": true,
+        "max_leaf_nodes": 31,
+        "validation_loss": 97311.97
+      },
+      "candidates": [
+        {
+          "relative": false,
+          "max_leaf_nodes": 15,
+          "validation_loss": 130214.56
+        },
+        {
+          "relative": false,
+          "max_leaf_nodes": 31,
+          "validation_loss": 121701.92
+        },
+        {
+          "relative": true,
+          "max_leaf_nodes": 15,
+          "validation_loss": 101355.63
+        },
+        {
+          "relative": true,
+          "max_leaf_nodes": 31,
+          "validation_loss": 97311.97
+        }
+      ]
+    }
+  }
+}

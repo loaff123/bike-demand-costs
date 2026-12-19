@@ -1,0 +1,137 @@
+{
+  "audit": {
+    "rows": 17379,
+    "hours": 17544,
+    "gaps": 165,
+    "duplicate_keys": 0,
+    "null_cells": 0,
+    "unknown_counts": 165,
+    "test_gaps": 40,
+    "test_hours": 2208
+  },
+  "training_median": 124.0,
+  "holidays": [
+    "2012-10-08",
+    "2012-11-12",
+    "2012-11-22",
+    "2012-12-25"
+  ],
+  "causality_checked_through": "2012-11-15 08:00",
+  "overall": {
+    "n": 2168,
+    "fallback": 39,
+    "typical": {
+      "mae": 26.5004,
+      "loss1": 57452.85,
+      "loss3": 103182.99,
+      "under": 939,
+      "over": 1227,
+      "exact": 2
+    },
+    "higher": {
+      "mae": 35.1805,
+      "loss1": 76271.42,
+      "loss3": 94037.0,
+      "under": 430,
+      "over": 1736,
+      "exact": 2
+    },
+    "weekly": {
+      "mae": 72.0872,
+      "loss1": 156285.0,
+      "loss3": 277117.0,
+      "under": 935,
+      "over": 1187,
+      "exact": 46
+    }
+  },
+  "peak": {
+    "n": 180,
+    "fallback": 6,
+    "typical": {
+      "mae": 45.9773,
+      "loss1": 8275.92,
+      "loss3": 15727.06,
+      "under": 85,
+      "over": 95,
+      "exact": 0
+    },
+    "higher": {
+      "mae": 52.9668,
+      "loss1": 9534.02,
+      "loss3": 12554.44,
+      "under": 47,
+      "over": 133,
+      "exact": 0
+    },
+    "weekly": {
+      "mae": 124.6889,
+      "loss1": 22444.0,
+      "loss3": 43846.0,
+      "under": 80,
+      "over": 100,
+      "exact": 0
+    }
+  },
+  "week": {
+    "n": 120,
+    "fallback": 0,
+    "typical": {
+      "mae": 31.9701,
+      "loss1": 3836.41,
+      "loss3": 7173.03,
+      "under": 60,
+      "over": 60,
+      "exact": 0
+    },
+    "higher": {
+      "mae": 36.0629,
+      "loss1": 4327.55,
+      "loss3": 5656.45,
+      "under": 27,
+      "over": 93,
+      "exact": 0
+    },
+    "weekly": {
+      "mae": 56.4167,
+      "loss1": 6770.0,
+      "loss3": 10498.0,
+      "under": 49,
+      "over": 68,
+      "exact": 3
+    }
+  },
+  "week_peak": {
+    "n": 15,
+    "fallback": 0,
+    "typical": {
+      "mae": 64.7367,
+      "loss1": 971.05,
+      "loss3": 1417.35,
+      "under": 7,
+      "over": 8,
+      "exact": 0
+    },
+    "higher": {
+      "mae": 75.672,
+      "loss1": 1135.08,
+      "loss3": 1151.46,
+      "under": 1,
+      "over": 14,
+      "exact": 0
+    },
+    "weekly": {
+      "mae": 124.0,
+      "loss1": 1860.0,
+      "loss3": 2284.0,
+      "under": 6,
+      "over": 9,
+      "exact": 0
+    }
+  },
+  "worst_day": {
+    "date": "2012-10-16",
+    "n": 24,
+    "loss3": 2816.71
+  }
+}

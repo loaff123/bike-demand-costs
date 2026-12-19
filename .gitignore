@@ -1,0 +1,14 @@
+.venv/
+node_modules/
+data/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.log
+.env*
+.DS_Store
+.cache/
+coverage/
+playwright-report/
+test-results/
+*.zip

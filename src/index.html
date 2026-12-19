@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scrub through hourly Capital Bikeshare rentals and compare two forecasts under equal and asymmetric costs.">
+  <title>Bike demand · What if a shortfall costs 3× as much?</title>
+  <link rel="icon" href="./bike.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header><div class="wrap nav">
+    <div class="brand"><img src="./bike.svg" alt="" width="36" height="36"><span data-t="brand">Bike demand</span></div>
+    <nav>
+      <a href="#method" id="about">{{book}}<span data-t="how">How it works</span></a>
+      <a href="https://github.com/loaff123/bike-demand-costs" target="_blank" rel="noopener" id="source">GitHub {{external}}</a>
+      <button id="language">{{language}}<span>中文</span></button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1 id="headline"></h1>
+        <p data-t="intro"></p>
+        <p class="short" data-t="short"></p>
+      </div>
+      <img class="commute" src="./commute.svg" width="356" height="139" alt="">
+    </div>
+    <div class="toolbar">
+      <div class="period">
+        <button id="week" aria-pressed="true" data-t="week"></button>
+        <button id="full" aria-pressed="false" data-t="full"></button>
+      </div>
+      <div class="range">{{calendar}}<span id="dates"></span><span class="separator">·</span><span id="hours"></span></div>
+      <button id="reset">{{reset}}<span data-t="reset"></span></button>
+    </div>
+    <div class="dashboard">
+      <section class="card chart">
+        <div class="section-head">
+          <h2 data-t="hourly"></h2>
+          <div class="transport">
+            <button id="prev" data-label="prev">{{left}}</button>
+            <time id="time"></time>
+            <button id="next" data-label="next">{{right}}</button>
+            <button id="play" aria-pressed="false">{{play}}{{pause}}</button>
+          </div>
+        </div>
+        <div id="plot" tabindex="0" role="slider" aria-valuemin="0" aria-describedby="hint" data-label="plot">
+          <svg id="graph" aria-hidden="true"></svg>
+        </div>
+        <p class="sr" id="hint" data-t="hint"></p>
+        <div class="readings">
+          <div>
+            <span class="label"><i class="dot"></i><span data-t="actual"></span></span>
+            <div class="reading"><b id="actual"></b><span id="unit"></span></div>
+          </div>
+          <div>
+            <span class="label"><i class="solid"></i><span data-t="typical"></span></span>
+            <div class="reading"><b id="typical"></b><span id="miss-typical"></span></div>
+          </div>
+          <div>
+            <span class="label"><i class="dash"></i><span data-t="higher"></span></span>
+            <div class="reading"><b id="higher"></b><span id="miss-higher"></span></div>
+          </div>
+        </div>
+      </section>
+      <section class="card loss">
+        <div class="section-head">
+          <h2 data-t="loss"></h2><span class="lower" data-t="lower"></span>
+        </div>
+        <div class="penalty">
+          <button id="triple" role="switch" aria-checked="false" aria-describedby="assumption">
+            <span data-t="triple"></span><span class="switch"></span>
+          </button>
+          <p id="assumption"></p>
+        </div>
+        <div class="comparison">
+          <div class="bar-head"><span data-t="typical"></span><strong id="loss-typical"></strong></div>
+          <div class="track"><div id="bar-typical"></div></div>
+          <div class="bar-head"><span data-t="higher"></span><strong id="loss-higher"></strong></div>
+          <div class="track"><div id="bar-higher"></div></div>
+        </div>
+        <div id="verdict" aria-live="polite" aria-atomic="true">{{trend}}<div><b id="winner"></b><p id="saving"></p></div></div>
+      </section>
+    </div>
+    <p class="note">{{info}}<span data-t="caveat"></span></p>
+    <div class="more">
+      <details id="metrics">
+        <summary>{{bars}}<span data-t="compare"></span>{{down}}</summary>
+        <div class="details-body" id="breakdown"></div>
+      </details>
+      <details id="rows">
+        <summary>{{table}}<span data-t="table"></span>{{down}}</summary>
+        <div class="details-body">
+          <div class="table-head">
+            <span id="window"></span>
+            <a href="./hourly.csv" download="hourly.csv" id="download">{{download}}<span data-t="download"></span></a>
+          </div>
+          <table id="sample"></table>
+          <p id="example"></p>
+        </div>
+      </details>
+      <details id="method">
+        <summary>{{book}}<span data-t="how"></span>{{down}}</summary>
+        <div class="details-body prose" id="explain"></div>
+      </details>
+    </div>
+    <footer>
+      <span><span data-t="credit"></span> <a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">UCI Bike Sharing</a> · H. Fanaee-T (2013) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+      <span data-t="cache"></span>
+    </footer>
+  </main>
+  <noscript>Enable JavaScript to explore the forecasts. 请启用 JavaScript 查看预测结果。</noscript>
+  <script src="./app.js"></script>
+</body>
+</html>
