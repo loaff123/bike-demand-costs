@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import re
 from contextlib import contextmanager, nullcontext
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -83,6 +84,40 @@ def check_hour(page, rows, index):
         assert Decimal(text.replace(",", "")) == Decimal(row[key]), (row, key, text)
 
 
+def check_chart(page, rows):
+    """Recover the rendered SVG coordinates from the axes and compare every sample."""
+    graph = page.locator("#graph")
+    axis = graph.locator(".base").evaluate(
+        "e => ['x1','x2','y1'].map(a => Number(e.getAttribute(a)))"
+    )
+    left, right, bottom = axis
+    # The first horizontal guide is the labelled 200-rental line.
+    step = (bottom - float(graph.locator(".guide").first.get_attribute("y1"))) / 200
+    assert step > 0 and right > left
+    dots = graph.locator(".point").evaluate_all(
+        "els => els.map(e => [e.cx.baseVal.value, e.cy.baseVal.value])"
+    )
+    lines = {}
+    for key in FORECASTS:
+        path = graph.locator(".series." + key).get_attribute("d")
+        lines[key] = re.findall(r"([ML])([\d.]+),([\d.]+)", path)
+    count = 0
+    for index, row in enumerate(rows):
+        if not row["actual"]:
+            continue
+        x = left + index * (right - left) / (len(rows) - 1)
+        for key in ("actual", *FORECASTS):
+            y = bottom - float(row[key]) * step
+            if key == "actual":
+                px, py = dots[count]
+            else:
+                cmd, px, py = lines[key][count]
+                assert cmd == ("L" if index and rows[index-1]["actual"] else "M")
+            assert abs(float(px) - x) < 0.02 and abs(float(py) - y) < 0.02, (key, index)
+        count += 1
+    assert count == len(dots) == len(lines["typical"]) == len(lines["higher"])
+
+
 def check_gap(page, rows, activate):
     """Scrub into the October outage without assuming chart margins in pixels."""
     plot = page.locator("#plot")
@@ -124,9 +159,10 @@ def exercise(browser, base, rows, mobile, screenshots):
     assert response.ok and page.url == base, (page.url, response.status)
     page.evaluate("document.fonts.ready")
     assert page.evaluate("[...document.fonts].some(f => f.status === 'loaded')")
+    assert page.evaluate("Array.from(document.images).every(img => img.naturalWidth > 0)")
     assert page.locator("#source").evaluate("a => a.href").rstrip("/") == SOURCE
     url = page.locator("#download").evaluate("a => a.href")
-    assert url.startswith(base) and context.request.get(url).body() == CSV.read_bytes()
+    assert url.startswith(base)
     activate = page.tap if mobile else page.click
     week = rows[:5 * 24]
     plot = page.locator("#plot")
@@ -135,13 +171,18 @@ def exercise(browser, base, rows, mobile, screenshots):
     expect(page.locator("html")).to_have_attribute("lang", "en")
     expect(page.locator("#week")).to_have_attribute("aria-pressed", "true")
     check_hour(page, rows, 8)
+    check_chart(page, week)
     initial = check_scores(page, week, 1)
     check_layout(page, width)
     if screenshots:
         page.screenshot(path=ROOT / f"screenshots/{name}.png", full_page=False)
 
+    start_widths = [page.locator("#bar-" + k).bounding_box()["width"] for k in FORECASTS]
     activate("#triple")
-    assert check_scores(page, week, 3) != initial
+    triple = check_scores(page, week, 3)
+    assert "21.1%" in triple and triple != initial
+    for k, before in zip(FORECASTS, start_widths):
+        assert page.locator("#bar-" + k).bounding_box()["width"] > before
     check_hour(page, rows, 8)
     plot.press("ArrowLeft")
     check_hour(page, rows, 7)
@@ -159,6 +200,8 @@ def exercise(browser, base, rows, mobile, screenshots):
     activate("#full")
     expect(page.locator("#full")).to_have_attribute("aria-pressed", "true")
     english = check_scores(page, rows, 3)
+    assert "8.9%" in english
+    check_chart(page, rows)
     plot.press("End")
     check_hour(page, rows, len(rows) - 1)
     activate("#language")
@@ -177,15 +220,34 @@ def exercise(browser, base, rows, mobile, screenshots):
     expect(page.locator("#week")).to_have_attribute("aria-pressed", "true")
     check_hour(page, rows, 8)
     assert check_scores(page, week, 1) == initial
+    activate("#rows summary")
+    expect(page.locator("#sample tbody tr.active td")).to_have_text(["784", "729.98", "775.81", "750"])
+    expect(page.locator("#example")).to_contain_text("54.02")
+    with page.expect_download(timeout=15000) as event:
+        activate("#download")
+    download = event.value
+    assert download.suggested_filename == "hourly.csv"
+    assert download.path().read_bytes() == CSV.read_bytes()
+    activate("#metrics summary")
+    expect(page.locator("#breakdown tbody").last).to_contain_text("1,151.46")
+    activate("#method summary")
+    expect(page.locator("#explain")).to_contain_text("2,816.71")
+    check_layout(page, width)
     assert all(url.startswith(base) for url in assets), assets
     assert not failures, failures
 
     if base == PAGES:
-        repo = context.new_page()
-        assert repo.goto(SOURCE, wait_until="domcontentloaded", timeout=30000).ok
+        with page.expect_popup(timeout=30000) as popup:
+            activate("#source")
+        repo = popup.value
+        repo.wait_for_url(SOURCE, wait_until="domcontentloaded", timeout=30000)
+        assert not any(c["name"] == "user_session" for c in context.cookies(SOURCE))
         link = repo.locator(f'article a[href="{PAGES}"]').first
         expect(link).to_be_visible(timeout=15000)
         assert link.evaluate("a => a.href") == base
+        link.click(timeout=15000)
+        repo.wait_for_url(base, wait_until="domcontentloaded", timeout=30000)
+        expect(repo.locator("#loss-typical")).to_have_text("3,836.41", timeout=15000)
     context.close()
     print(f"PASS {name} {width}×{height} • {base} • {len(assets)} requests")
 
